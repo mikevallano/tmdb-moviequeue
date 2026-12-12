@@ -11,7 +11,7 @@
 
   <% if devise_mapping.rememberable? -%>
     <%= f.label :remember_me %>
-    <%= f.check_box :remember_me %>
+    <%= f.check_box :remember_me, checked: true %>
   <% end %>
 
   <%= f.submit "Sign In" %>
