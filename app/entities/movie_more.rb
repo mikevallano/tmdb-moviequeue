@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class MovieMore
-  attr_accessor :actors, :adult, :backdrop_path, :crew, :director, :director_id, :genres, :imdb_id, :in_db, :lists, :mpaa_rating, :overview, :popularity, :poster_path, :production_companies, :release_date, :runtime, :tags, :title, :tmdb_id, :trailer, :vote_average
+  attr_accessor :actor_ids, :actors, :adult, :backdrop_path, :crew, :director, :director_id, :genres, :imdb_id, :in_db, :lists, :mpaa_rating, :overview, :popularity, :poster_path, :production_companies, :release_date, :runtime, :tags, :title, :tmdb_id, :trailer, :vote_average
 
   def initialize(args)
+    @actor_ids = args[:actor_ids]
     @actors = args[:actors]
     @adult = args[:adult]
     @backdrop_path = args[:backdrop_path]
@@ -41,6 +42,7 @@ class MovieMore
     mpaa_rating = us_movie_releases.present? && us_movie_releases.first[:certification].present? ? us_movie_releases.first[:certification] : 'NR'
     first_director = result.dig(:credits, :crew)&.find {|crew| crew[:department] == 'Directing'}.presence || {}
     new(
+      actor_ids: result.dig(:credits, :cast)&.map { |cast| cast[:id] },
       actors: result.dig(:credits, :cast)&.map { |cast| cast[:name] },
       adult: result[:adult],
       backdrop_path: result[:backdrop_path],

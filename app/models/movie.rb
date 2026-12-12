@@ -7,6 +7,7 @@ class Movie < ApplicationRecord
   friendly_id :title, use: :history
 
   validates :tmdb_id, uniqueness: :true, presence: true
+  validate :actor_ids_match_actors
 
   has_many :listings, dependent: :destroy
   has_many :lists, through: :listings
@@ -138,5 +139,15 @@ class Movie < ApplicationRecord
       media_format: 'movie',
       release_date: self.release_date
     )
+  end
+
+  private
+
+  # actor_ids is parallel to actors (actor_ids[i] is the TMDB person id for actors[i]).
+  # It may be empty for movies saved before ids were captured; otherwise the sizes must match.
+  def actor_ids_match_actors
+    return if actor_ids.blank? || actor_ids.size == Array(actors).size
+
+    errors.add(:actor_ids, 'must be empty or match the number of actors')
   end
 end

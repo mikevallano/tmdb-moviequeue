@@ -58,6 +58,7 @@ module MovieDataService
         imdb_id: updated_data.imdb_id,
         genres: updated_data.genres,
         actors: updated_data.actors,
+        actor_ids: updated_data.actor_ids,
         backdrop_path: updated_data.backdrop_path,
         poster_path: updated_data.poster_path,
         release_date: updated_data.release_date,
