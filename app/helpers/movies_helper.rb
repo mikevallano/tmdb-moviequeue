@@ -91,8 +91,11 @@ module MoviesHelper
   private
 
   def movie_actors_display(movie, qty)
-    raw(movie.actors.first(qty).map do |actor|
-      link_to actor, actor_search_path(actor: I18n.transliterate(actor)), class: 'cast-name-link', data: {turbo: false}
+    # actor_ids[i] is the TMDB id for actors[i] (Movie validates they line up). Movies without ids,
+    # e.g. ones TMDB no longer has, fall back to the actor search.
+    raw(movie.actors.first(qty).zip(movie.actor_ids.to_a).map do |actor, actor_id|
+      path = actor_id ? actor_more_path(actor_id: actor_id) : actor_search_path(actor: I18n.transliterate(actor))
+      link_to actor, path, class: 'cast-name-link', data: {turbo: false}
     end.join(", "))
   end
 

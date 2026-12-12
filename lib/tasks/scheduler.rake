@@ -2,7 +2,7 @@
 # To run from console: Rake::Task["tmdb_data:refresh"].invoke
 
 TIME_FRAME = (ENV['tmdb_refresh_time_frame_days'] || 7).to_i.days.ago
-BATCH_SIZE = (ENV['tmdb_refresh_batch_size'] || 50).to_i
+BATCH_SIZE = (ENV['tmdb_refresh_batch_size'] || 100).to_i
 
 namespace :tmdb_data do
   desc 'refresh tmdb_data'

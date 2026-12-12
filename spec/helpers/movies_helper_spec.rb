@@ -149,6 +149,21 @@ describe MoviesHelper, type: :helper do
       expect(movie_cast_display(movie, 2)).to_not include('Actor 3')
     end
 
+    it "links actors to their detail page when actor ids are present" do
+      movie.actors = actors_list
+      movie.actor_ids = [101, 102, 103]
+      expect(movie_cast_display(movie, 2)).to include(actor_more_path(actor_id: 101))
+      expect(movie_cast_display(movie, 2)).to include(actor_more_path(actor_id: 102))
+      expect(movie_cast_display(movie, 2)).not_to include(actor_search_path(actor: 'Actor 1'))
+    end
+
+    it "falls back to the actor search when actor ids are missing" do
+      movie.actors = actors_list
+      movie.actor_ids = []
+      expect(movie_cast_display(movie, 2)).to include(actor_search_path(actor: 'Actor 1'))
+      expect(movie_cast_display(movie, 2)).not_to include('actor_more')
+    end
+
     it "displays the director if there is one" do
       director = movie.director
       expect(movie_cast_display(movie, 2)).to include(director)
