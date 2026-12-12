@@ -88,6 +88,24 @@ RSpec.describe Movie, type: :model do
 
   end #valid factory context
 
+  describe 'actor_ids validation' do
+    it 'is valid when actor_ids is empty (not yet backfilled)' do
+      movie = build(:movie, actors: ['Actor 1', 'Actor 2'], actor_ids: [])
+      expect(movie).to be_valid
+    end
+
+    it 'is valid when actor_ids matches actors in size' do
+      movie = build(:movie, actors: ['Actor 1', 'Actor 2'], actor_ids: [1, 2])
+      expect(movie).to be_valid
+    end
+
+    it 'is invalid when actor_ids and actors differ in size' do
+      movie = build(:movie, actors: ['Actor 1', 'Actor 2'], actor_ids: [1])
+      expect(movie).not_to be_valid
+      expect(movie.errors[:actor_ids]).to be_present
+    end
+  end
+
   describe '#destroy' do
     let(:tag) { create(:tag) }
     let(:child_counts) do

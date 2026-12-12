@@ -21,7 +21,7 @@ RSpec.describe MovieDataService do
       vote_average: 7.4,
       trailers: { youtube: [{ name: 'Serenity (2005) Trailer 1080p HD', size: 'HD', source: 'JY3u7bB7dZk', type: 'Trailer' }] },
       credits: {
-        cast: [{ name: 'Nathan Fillion' }],
+        cast: [{ id: 51797, name: 'Nathan Fillion' }],
         crew: [
           { id: 12891, name: 'Joss Whedon', profile_path: '/onV5kv3.jpg', credit_id: '52fe46c59251416c75082fad', department: 'Directing', job: 'Director' },
           { id: 1018965, name: 'Lisa Lassek', profile_path: nil, credit_id: '52fe46c59251416c75083095', department: 'Editing', job: 'Editor' }
@@ -215,6 +215,13 @@ RSpec.describe MovieDataService do
       expect(movie.title).to eq('Serenity')
       expect(movie.overview).to eq('it got revers')
     end
+
+    it 'includes actor names and their tmdb ids in matching order' do
+      allow(api).to receive(:request).and_return(parsed_movie_data)
+      movie = described_class.get_movie_data(movie_id)
+      expect(movie.actors).to eq(['Nathan Fillion'])
+      expect(movie.actor_ids).to eq([51797])
+    end
   end
 
   describe '.get_movie_cast' do
@@ -353,6 +360,20 @@ RSpec.describe MovieDataService do
       it 'updates the movie' do
         VCR.use_cassette('tmdb_handler_update_movie_with_a_valid_movie') do
           expect { subject }.to(change { movie.reload.updated_at })
+        end
+      end
+
+      it 'stores actor ids that line up with actor names' do
+        VCR.use_cassette('tmdb_handler_update_movie_with_a_valid_movie') do
+          subject
+          movie.reload
+          expect(movie.actor_ids.size).to eq(movie.actors.size)
+          expected_pairs = [
+            ['Frances McDormand', 3910],
+            ['William H. Macy', 3905],
+            ['Steve Buscemi', 884]
+          ]
+          expect(movie.actors.first(3).zip(movie.actor_ids.first(3))).to eq(expected_pairs)
         end
       end
     end

@@ -20,6 +20,7 @@ class GuaranteedMovie
         imdb_id: movie.imdb_id,
         genres: movie.genres,
         actors: movie.actors,
+        actor_ids: movie.actor_ids,
         adult: movie.adult,
         backdrop_path: movie.backdrop_path,
         poster_path: movie.poster_path,
