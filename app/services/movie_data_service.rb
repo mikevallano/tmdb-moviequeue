@@ -29,20 +29,33 @@ module MovieDataService
   YEAR_SELECT = [ ["Exact Year", "exact"], ["After This Year", "after"], ["Before This Year", "before"] ]
 
   class << self
+    # Returns true when the movie was refreshed, false when TMDB no longer has it.
+    # Raises Tmdb::Client::RateLimitError on a 429 so callers can back off and retry.
     def update_movie(movie)
       # I'm not sure why this method uses HTTParty instead
       tmdb_id = movie.tmdb_id.to_s
       movie_url = "#{Tmdb::Client::BASE_URL}/movie/#{tmdb_id}?api_key=#{Tmdb::Client::API_KEY}&append_to_response=trailers,credits,releases"
-      api_result = begin
-                     HTTParty.get(movie_url).deep_symbolize_keys
-                   rescue StandardError
-                     nil
-                   end
-      raise StandardError, "API request failed for movie: #{movie.title}. tmdb_id: #{tmdb_id}" unless api_result
+      response = begin
+                   HTTParty.get(movie_url)
+                 rescue StandardError
+                   nil
+                 end
+      if response&.code == 429
+        retry_after = response.headers['retry-after']&.to_i
+        raise Tmdb::Client::RateLimitError.new(retry_after: retry_after)
+      end
 
+      api_result = response&.parsed_response
+      unless api_result.is_a?(Hash)
+        raise StandardError, "API request failed for movie: #{movie.title}. tmdb_id: #{tmdb_id}"
+      end
+
+      api_result = api_result.deep_symbolize_keys
       if api_result[:status_code] == 34 && api_result[:status_message]&.include?('could not be found')
         puts "Movie not found, so not updated. Title: #{movie.title}. tmdb_id: #{tmdb_id}"
-        return
+        # Move it to the back of the refresh queue so it doesn't take a slot in every scheduled batch.
+        movie.touch # rubocop:disable Rails/SkipsModelValidations -- only bumping updated_at
+        return false
       elsif api_result[:id]&.to_s != tmdb_id
         raise StandardError, "API request failed for movie: #{movie.title}. tmdb_id: #{tmdb_id}"
       end

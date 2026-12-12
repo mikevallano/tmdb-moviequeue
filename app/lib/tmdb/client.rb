@@ -3,6 +3,16 @@
 module Tmdb
   module Client
     class Error < StandardError; end
+
+    # TMDB returns HTTP 429 when we exceed its rate limit (roughly 40 requests/second).
+    class RateLimitError < Error
+      attr_reader :retry_after
+
+      def initialize(message = 'TMDB rate limit exceeded', retry_after: nil)
+        super(message)
+        @retry_after = retry_after
+      end
+    end
     require 'open-uri'
 
     # API Docs: https://developers.themoviedb.org/3/getting-started/introduction

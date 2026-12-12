@@ -380,10 +380,32 @@ RSpec.describe MovieDataService do
 
     context 'when no movie found from api response' do
       before { movie.update(tmdb_id: 'wrong') }
-      it 'raises an error and does not update the movie' do
+
+      it 'returns false without updating the movie data' do
         VCR.use_cassette('tmdb_handler_update_movie_with_an_invalid_movie') do
-          expect { subject }.not_to(change { movie.reload.updated_at })
+          expect(subject).to eq(false)
+          expect(movie.reload.title).to eq('Fargo')
         end
+      end
+
+      it 'touches updated_at so it moves to the back of the refresh queue' do
+        movie.update!(updated_at: 1.year.ago)
+        VCR.use_cassette('tmdb_handler_update_movie_with_an_invalid_movie') do
+          expect { subject }.to(change { movie.reload.updated_at })
+        end
+      end
+    end
+
+    context 'when TMDB rate limits the request' do
+      before do
+        rate_limited_response = instance_double(HTTParty::Response, code: 429, headers: { 'retry-after' => '5' })
+        allow(HTTParty).to receive(:get).and_return(rate_limited_response)
+      end
+
+      it 'raises a RateLimitError with the retry-after seconds' do
+        expect { subject }.to raise_error(Tmdb::Client::RateLimitError) { |error|
+          expect(error.retry_after).to eq(5)
+        }
       end
     end
 
