@@ -10,10 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_07_29_183539) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_133901) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
-  enable_extension "plpgsql"
 
   create_table "friendly_id_slugs", force: :cascade do |t|
     t.string "slug", null: false
@@ -89,6 +89,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_29_183539) do
     t.string "director"
     t.integer "director_id"
     t.string "mpaa_rating"
+    t.integer "actor_ids", default: [], array: true
     t.index ["slug"], name: "index_movies_on_slug", unique: true
     t.index ["tmdb_id"], name: "index_movies_on_tmdb_id"
   end
