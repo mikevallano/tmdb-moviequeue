@@ -6,7 +6,7 @@ gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
 
 
 gem 'active_hash', '~> 3.3', '>= 3.3.1'
-gem 'puma', '7.2.1'
+gem 'puma', '7.2.3'
 gem 'pg', '~> 1.1'
 
 gem 'hotwire-rails'
